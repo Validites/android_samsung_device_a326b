@@ -1,1 +1,2 @@
-# Inherit standard Android properties; device-specific props to be derived from stock.
+# System properties for the SM-A326B, verified from A326BXXSECYB5 vendor/build.prop.
+ro.sf.lcd_density=300

@@ -1,0 +1,2 @@
+# Device-specific labels go here only when justified by stock labels or enforcing AVCs.
+# The stock vendor_file_contexts blob is preserved in proprietary-files.txt.
