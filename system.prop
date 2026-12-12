@@ -1,2 +1,6 @@
-# System properties for the SM-A326B, verified from A326BXXSECYB5 vendor/build.prop.
-ro.sf.lcd_density=300
+# System properties for SM-A326B, verified against the A326BXXSECYB5 stock
+# build.prop files.
+
+# Wi-Fi
+# Present in the stock system build.prop.
+wifi.interface=wlan0

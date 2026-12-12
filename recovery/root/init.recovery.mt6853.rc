@@ -1,0 +1,26 @@
+# Recovery init hooks, derived from the A326BXXSECYB5 stock recovery ramdisk.
+#
+# The stock recovery init.rc imports both this file and
+# /init.recovery.samsung.rc; the Lineage recovery init.rc only imports
+# /init.recovery.${ro.hardware}.rc, so pull the Samsung file in here.
+#
+# The stock file also creates the preloader_a/preloader_b symlinks and execs
+# /system/bin/mtk_plpath_utils. Those exist only for Samsung's OTA/preloader
+# handling, which Lineage recovery does not use, so they are omitted here.
+
+import /init.recovery.samsung.rc
+
+on init
+    setprop sys.usb.configfs 1
+
+on fs && property:ro.debuggable=0
+    # Distinguish USB connection mode (CDP vs SDP), as stock recovery does.
+    write /sys/class/udc/musb-hdrc/device/cmode 2
+    # adbd is disabled by default in the recovery init.rc and is only started
+    # by sys.usb.config=adb, so user builds need an explicit start.
+    start adbd
+
+on post-fs
+    # Provide the /dev/block/bootdevice path used by MTK tools.
+    wait /dev/block/platform/bootdevice 2
+    symlink /dev/block/platform/bootdevice /dev/block/bootdevice

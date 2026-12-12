@@ -1,13 +1,13 @@
 <!--
-    Input:
-        compatibility_matrix.xml
+    Device compatibility matrix for SM-A326B (target-level 5 / LineageOS 22.2).
+    This lists the framework HALs the stock vendor blobs depend on. The
+    vendor-ndk/system-sdk 31 elements from the stock file are omitted because
+    Android 15 has no VNDK; the corresponding platform versions are used
+    instead. android.frameworks.schedulerservice is optional because no shipped
+    vendor blob uses it.
 -->
 <compatibility-matrix version="4.0" type="device">
-    <hal format="hidl" optional="false">
-        <name>android.frameworks.schedulerservice</name>
-        <version>1.0</version>
-    </hal>
-    <hal format="hidl" optional="false">
+    <hal format="hidl" optional="true">
         <name>android.frameworks.sensorservice</name>
         <version>1.0</version>
     </hal>
@@ -27,14 +27,8 @@
         <name>android.hidl.token</name>
         <version>1.0</version>
     </hal>
-    <hal format="hidl" optional="false">
+    <hal format="hidl" optional="true">
         <name>android.system.wifi.keystore</name>
         <version>1.0</version>
     </hal>
-    <vendor-ndk>
-        <version>31</version>
-    </vendor-ndk>
-    <system-sdk>
-        <version>31</version>
-    </system-sdk>
 </compatibility-matrix>

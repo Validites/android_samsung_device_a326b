@@ -1,3 +1,10 @@
+#
+# SPDX-FileCopyrightText: 2025-2026 The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
 LOCAL_PATH := $(call my-dir)
 
-# Generated proprietary module install list is supplied by extract-files.sh.
+ifeq ($(TARGET_DEVICE),a32x)
+include $(call all-subdir-makefiles,$(LOCAL_PATH))
+endif

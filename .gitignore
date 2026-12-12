@@ -1,0 +1,7 @@
+# Local stock firmware dumps and extraction scratch space.
+temp-firmware/
+*.tar.md5
+
+# Python bytecode from extract-files.py.
+__pycache__/
+*.pyc
