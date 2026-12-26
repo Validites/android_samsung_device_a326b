@@ -1,0 +1,2 @@
+# Keep assignment of the secure transport attribute on the vendor side.
+neverallow appdomain mt6853_tee_client:process ptrace;

@@ -1,0 +1,9 @@
+vendor.tzdaemon          u:object_r:vendor_mt6853_tz_prop:s0 exact string
+vendor.tzts_daemon       u:object_r:vendor_mt6853_tz_prop:s0 exact string
+vendor.TEEGRIS.          u:object_r:vendor_mt6853_tee_prop:s0 prefix
+vendor.sec.rild.libpath  u:object_r:vendor_mt6853_radio_prop:s0 exact string
+ro.vendor.multisim.      u:object_r:vendor_mt6853_radio_prop:s0 prefix
+ro.vendor.radio.default_network u:object_r:vendor_mt6853_radio_prop:s0 exact string
+ro.vendor.nfc.           u:object_r:vendor_a32x_nfc_prop:s0 prefix
+vendor.camera.unihal.enable u:object_r:vendor_mtk_camera_prop:s0 exact bool
+vendor.powerhal.boot_complete u:object_r:vendor_a32x_power_prop:s0 exact bool

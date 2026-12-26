@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <bool name="config_show_wifi_hotspot_settings">true</bool>
+    <bool name="config_handle_sim_slot_change">true</bool>
+</resources>

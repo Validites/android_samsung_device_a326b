@@ -1,6 +1,5 @@
-# System properties for SM-A326B, verified against the A326BXXSECYB5 stock
-# build.prop files.
-
-# Wi-Fi
-# Present in the stock system build.prop.
 wifi.interface=wlan0
+wifi.direct.interface=p2p0
+wifi.tethering.interface=ap0
+ro.audio.usb.period_us=16000
+ro.telephony.iwlan_operation_mode=legacy

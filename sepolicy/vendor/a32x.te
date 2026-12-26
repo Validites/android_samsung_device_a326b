@@ -1,0 +1,28 @@
+type a32x_efs_block_device, dev_type;
+allow init a32x_efs_block_device:blk_file rw_file_perms;
+
+type a32x_sysinput, domain;
+type a32x_sysinput_exec, exec_type, vendor_file_type, file_type;
+type a32x_sysinput_hwservice, hwservice_manager_type, protected_hwservice;
+init_daemon_domain(a32x_sysinput)
+hwbinder_use(a32x_sysinput)
+add_hwservice(a32x_sysinput, a32x_sysinput_hwservice)
+type a32x_tspio_device, dev_type;
+allow a32x_sysinput a32x_tspio_device:chr_file rw_file_perms;
+
+# Scope Samsung's sec_efs writes to the fingerprint metadata subtree.
+type a32x_fp_efs_file, file_type;
+type a32x_biometrics_data_file, file_type, data_file_type;
+typeattribute hal_fingerprint_default mt6853_tee_client;
+typeattribute hal_face_default mt6853_tee_client;
+allow hal_fingerprint_default fingerprint_device:chr_file rw_file_perms;
+allow hal_fingerprint_default { a32x_fp_efs_file a32x_biometrics_data_file }:dir create_dir_perms;
+allow hal_fingerprint_default { a32x_fp_efs_file a32x_biometrics_data_file }:file create_file_perms;
+
+vendor_internal_prop(vendor_a32x_nfc_prop)
+set_prop(vendor_init, vendor_a32x_nfc_prop)
+get_prop(hal_nfc_default, vendor_a32x_nfc_prop)
+
+vendor_internal_prop(vendor_a32x_power_prop)
+set_prop(vendor_init, vendor_a32x_power_prop)
+get_prop(mtk_hal_power, vendor_a32x_power_prop)

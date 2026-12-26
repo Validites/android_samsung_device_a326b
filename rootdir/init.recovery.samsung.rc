@@ -1,0 +1,8 @@
+# Recovery init hooks, derived from the A326BXXSECYB5 stock recovery ramdisk.
+
+on init
+    mkdir /efs
+    mkdir /sec_efs
+
+    # Cut charging battery path
+    write /sys/class/power_supply/battery/siop_level 0

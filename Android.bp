@@ -5,3 +5,12 @@
 
 soong_namespace {
 }
+
+cc_library_shared {
+    name: "liba32x_syna",
+    vendor: true,
+    compile_multilib: "32",
+    srcs: ["shims/syna.S"],
+    stl: "none",
+    system_shared_libs: ["libc"],
+}

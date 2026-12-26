@@ -1,0 +1,23 @@
+type mt6853_tz_device, dev_type;
+type mt6853_tee_file, vendor_file_type, file_type;
+type mt6853_tee_efs_file, file_type;
+type mt6853_key_efs_file, file_type;
+vendor_internal_prop(vendor_mt6853_tz_prop)
+vendor_internal_prop(vendor_mt6853_tee_prop)
+
+typeattribute hal_gatekeeper_default mt6853_tee_client;
+typeattribute hal_keymaster_default mt6853_tee_client;
+allow mt6853_tee_client mt6853_tz_device:chr_file rw_file_perms;
+allow mt6853_tee_client efs_file:dir search;
+get_prop(mt6853_tee_client, vendor_mt6853_tee_prop)
+get_prop(mt6853_tee_client, vendor_mt6853_tz_prop)
+r_dir_file(hal_keymaster_default, mt6853_key_efs_file)
+
+allow tee mt6853_tz_device:chr_file rw_file_perms;
+allow tee efs_file:dir search;
+allow tee mt6853_tee_efs_file:dir create_dir_perms;
+allow tee mt6853_tee_efs_file:file create_file_perms;
+r_dir_file(tee, mt6853_tee_file)
+set_prop(tee, vendor_mt6853_tz_prop)
+get_prop(tee, vendor_mt6853_tee_prop)
+set_prop(vendor_init, vendor_mt6853_tee_prop)

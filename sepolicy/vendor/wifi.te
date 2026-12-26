@@ -1,0 +1,10 @@
+type mt6853_macloader, domain;
+type mt6853_macloader_exec, exec_type, vendor_file_type, file_type;
+type mt6853_wifi_efs_file, file_type;
+init_daemon_domain(mt6853_macloader)
+
+allow mt6853_macloader efs_file:dir search;
+allow mt6853_macloader mt6853_wifi_efs_file:dir create_dir_perms;
+allow mt6853_macloader mt6853_wifi_efs_file:file create_file_perms;
+allow hal_wifi_default efs_file:dir search;
+r_dir_file(hal_wifi_default, mt6853_wifi_efs_file)

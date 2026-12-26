@@ -1,0 +1,4 @@
+<resources>
+    <dimen name="status_bar_height_portrait">4.060974mm</dimen>
+    <dimen name="status_bar_height_landscape">24dp</dimen>
+</resources>

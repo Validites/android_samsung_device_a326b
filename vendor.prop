@@ -4,21 +4,12 @@
 ro.sf.lcd_density=300
 
 # Platform / SoC
-ro.product.board=a32x
-ro.board.platform=mt6853
 ro.hardware.chipname=MT6853
 ro.vendor.mediatek.platform=MT6853
 ro.vendor.mediatek.version.branch=alps-mp-s0.mp1.tc10sp
 ro.vendor.mediatek.version.release=alps-mp-s0.mp1.tc10sp-V1.326.1
 ro.vendor.rc=/vendor/etc/init/hw/
 ro.oem_unlock_supported=1
-
-# Bionic / Zygote
-ro.bionic.arch=arm64
-ro.bionic.cpu_variant=cortex-a55
-ro.bionic.2nd_arch=arm
-ro.bionic.2nd_cpu_variant=cortex-a55
-ro.zygote=zygote64_32
 
 # Graphics / Display / HWC
 ro.hardware.egl=meow
@@ -128,7 +119,6 @@ persist.vendor.connsys.chipid=-1
 persist.vendor.connsys.patch.version=-1
 persist.vendor.connsys.dynamic.dump=0
 vendor.connsys.driver.ready=no
-ro.vendor.nfc.feature.chipname=SLSI
 ro.vendor.nfc.support.advancedsetting=false
 ro.vendor.nfc.support.autoselect=true
 ro.vendor.nfc.support.defaultaid=true
@@ -251,3 +241,6 @@ persist.adb.nonblocking_ffs=0
 persist.vendor.log.tel_log_ctrl=1
 persist.vendor.mtk_ct_volte_support=3
 persist.vendor.radio.mtk_dsbp_support=2
+
+# Stock linker namespace version
+ro.vndk.version=31

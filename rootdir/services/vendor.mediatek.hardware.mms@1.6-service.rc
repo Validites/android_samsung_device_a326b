@@ -1,0 +1,4 @@
+service mms-1-6 /vendor/bin/hw/vendor.mediatek.hardware.mms@1.6-service
+    class main
+    user system
+    group system graphics

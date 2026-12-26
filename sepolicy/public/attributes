@@ -1,0 +1,2 @@
+# Trusted vendor HALs using the Samsung secure-world transport.
+attribute mt6853_tee_client;

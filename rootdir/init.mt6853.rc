@@ -1,0 +1,92 @@
+import /vendor/etc/init/hw/init.connectivity.rc
+import /vendor/etc/init/hw/init.mt6853.usb.rc
+import /vendor/etc/init/hw/init.mt6853.power.rc
+import /vendor/etc/init/hw/init.project.rc
+import /vendor/etc/init/hw/init.modem.rc
+
+on early-init
+    mkdir /mnt/vendor/efs 0771 radio system
+    mkdir /mnt/vendor/nvdata 0771 root system
+    mkdir /mnt/vendor/nvcfg 0771 system system
+    mkdir /mnt/vendor/protect_f 0770 system system
+    mkdir /mnt/vendor/protect_s 0770 system system
+
+# WMT is a dependency of BT/GPS/WLAN and its loader runs in early_hal.
+on post-fs
+    insmod /vendor/lib/modules/connfem.ko
+    insmod /vendor/lib/modules/wmt_drv.ko
+    setprop vendor.all.modules.ready 1
+
+on charger
+    mount ext4 /dev/block/by-name/cache /cache rw wait
+    mount ext4 /dev/block/by-name/nvcfg /mnt/vendor/nvcfg rw wait
+    chown system system /mnt/vendor/nvcfg
+    chmod 0771 /mnt/vendor/nvcfg
+    restorecon_recursive /mnt/vendor/nvcfg
+    start fuelgauged
+    start fuelgauged_nvram
+    start vendor.samsung.hardware.light-default
+
+on fs
+    mount_all /vendor/etc/fstab.mt6853 --early
+    write /proc/sys/vm/page-cluster 0
+    write /proc/sys/vm/swappiness 130
+
+on post-fs
+    chown system radio /efs
+    chmod 0771 /efs
+    chown radio system /mnt/vendor/efs
+    chmod 0771 /mnt/vendor/efs
+    chown root system /mnt/vendor/nvdata
+    chmod 0771 /mnt/vendor/nvdata
+    chown system system /mnt/vendor/nvcfg
+    chmod 0771 /mnt/vendor/nvcfg
+    chown system system /mnt/vendor/protect_f
+    chmod 0770 /mnt/vendor/protect_f
+    chown system system /mnt/vendor/protect_s
+    chmod 0770 /mnt/vendor/protect_s
+    restorecon_recursive /mnt/vendor/efs
+    restorecon_recursive /mnt/vendor/nvcfg
+    restorecon_recursive /mnt/vendor/nvdata
+    mkdir /mnt/vendor/nvdata/media 0771 media audio
+    mkdir /mnt/vendor/efs/bluetooth 0770 system bluetooth
+    chown system bluetooth /mnt/vendor/efs/bluetooth/bt_addr
+    chmod 0660 /mnt/vendor/efs/bluetooth/bt_addr
+    setprop ro.bt.bdaddr_path /mnt/vendor/efs/bluetooth/bt_addr
+
+on late-fs
+    wait_for_prop hwservicemanager.ready true
+    mount_all /vendor/etc/fstab.mt6853 --late
+
+on post-fs-data
+    mkdir /mnt/vendor/cct 0771 root system
+    mkdir /data/vendor/flash 0771 root system
+    mkdir /data/vendor/pdo 0771 root system
+    mkdir /data/vendor/AFObitTrue 0771 root system
+    mkdir /data/vendor/shading 0771 root system
+    mkdir /data/vendor/shading_otp 0771 root system
+    mkdir /data/vendor/flicker 0771 root system
+    mkdir /data/vendor/.tp 0775 system system
+    mkdir /data/vendor/vcodec 0770 media system
+    mkdir /data/vendor/vcodec/log 0770 media system
+    mkdir /data/vendor/vcodec/in 0770 media system
+    mkdir /data/vendor/vcodec/out 0770 media system
+    mkdir /data/vendor_de/meta 0770 system system
+    mkdir /data/vendor_de/meta/mddb 0770 system system
+
+on boot
+    insmod /vendor/lib/modules/fpsgo.ko
+    chown system system /efs/FactoryApp/baro_delta
+    chown system system /efs/FactoryApp/gyro_cal_data
+    chown system system /efs/FactoryApp/cal_data
+    chown system system /efs/FactoryApp/mag_cal_data
+    chown system system /efs/FactoryApp/calibration_data
+    chmod 0666 /dev/mali0
+    chmod 0444 /dev/m4u
+    chmod 0444 /dev/mtk_disp
+    chown system system /sys/class/leds/lcd-backlight/brightness
+    chown system system /sys/class/backlight/panel/brightness
+    chmod 0664 /sys/class/leds/lcd-backlight/brightness
+
+on property:sys.boot_completed=1
+    swapon_all /vendor/etc/fstab.ramplus

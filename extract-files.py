@@ -1,117 +1,110 @@
 #!/usr/bin/env -S PYTHONPATH=../../../tools/extract-utils python3
-#
-# SPDX-FileCopyrightText: 2024-2025 The LineageOS Project
 # SPDX-License-Identifier: Apache-2.0
-#
+"""SM-A326B LineageOS 22.2 extractor."""
 
-from extract_utils.fixups_blob import (
-    blob_fixup,
-    blob_fixups_user_type,
-)
-from extract_utils.fixups_lib import (
-    lib_fixups,
-    lib_fixups_user_type,
-)
-from extract_utils.main import (
-    ExtractUtils,
-    ExtractUtilsModule,
-)
+import os
+from pathlib import Path
 
-namespace_imports = [
-    'device/samsung/a32x',
-]
+from extract_utils.fixups_blob import blob_fixup
+from extract_utils.main import ExtractUtils, ExtractUtilsModule
+from extract_utils.tools import android_root
 
-
-def lib_fixup_vendor_suffix(lib: str, partition: str, *args, **kwargs):
-    return f'{lib}_{partition}' if partition == 'vendor' else None
-
-
-# libuuid is shipped as a proprietary prebuilt, but its module must be named
-# libuuid_vendor (stem libuuid, via MODULE_SUFFIX=_vendor in
-# proprietary-files.txt): a module literally named libuuid would collide with
-# the AOSP Rust libuuid crate, and Android 15's e2fsprogs module is
-# libext2_uuid (SONAME libext2_uuid.so), which cannot satisfy the stock
-# libuuid.so DT_NEEDED of tzdaemon/tzts_daemon. Dependents therefore get the
-# libuuid_vendor dep name while the installed file stays libuuid.so.
-
-
-lib_fixups: lib_fixups_user_type = {
-    **lib_fixups,
-    (
-        'libuuid',
-    ): lib_fixup_vendor_suffix,
+HERE = Path(__file__).resolve().parent
+VNDK = Path(android_root) / 'prebuilts/vndk/v31/arm64'
+FROZEN = (HERE / 'configs/vndk31.txt').read_text().splitlines()
+VENDOR = {
+    Path(line.split(';')[0].split(':')[-1]).stem
+    for line in (HERE / 'proprietary-files.txt').read_text().splitlines()
+    if ';MODULE_SUFFIX=.mt6853vendor' in line
 }
 
-blob_fixups: blob_fixups_user_type = {
-    (
-        'vendor/bin/factory',
-        'vendor/bin/hw/vendor.samsung.hardware.light-service',
-        'vendor/lib64/vendor.samsung.hardware.light-V1-ndk_platform.so',
-    ): blob_fixup()
-        .replace_needed(
-            'android.hardware.light-V1-ndk_platform.so',
-            'android.hardware.light-V1-ndk.so',
-        ),
-    (
-        'vendor/bin/hw/vendor.mediatek.hardware.mtkpower@1.0-service',
-        'vendor/lib64/android.hardware.power-service-mediatek.so',
-    ): blob_fixup()
-        .replace_needed(
-            'android.hardware.power-V2-ndk_platform.so',
-            'android.hardware.power-V2-ndk.so',
-        ),
-    (
-        'vendor/bin/hw/vendor.samsung.hardware.biometrics.face-service',
-        'vendor/lib/android.hardware.biometrics.face-V1-ndk_platform.so',
-        'vendor/lib64/android.hardware.biometrics.face-V1-ndk_platform.so',
-    ): blob_fixup()
-        .replace_needed(
-            'android.hardware.common-V2-ndk_platform.so',
-            'android.hardware.common-V2-ndk.so',
-        )
-        .replace_needed(
-            'android.hardware.keymaster-V3-ndk_platform.so',
-            'android.hardware.keymaster-V3-ndk.so',
-        ),
-    (
-        'vendor/bin/vendor.samsung.hardware.security.hdcp.wifidisplay-service',
-        'vendor/lib64/vendor.samsung.hardware.security.hdcp.wifidisplay-V2-ndk_platform.so',
-    ): blob_fixup()
-        .replace_needed(
-            'android.hardware.common-V2-ndk_platform.so',
-            'android.hardware.common-V2-ndk.so',
-        ),
-    (
-        'vendor/lib/libFaceService.so',
-        'vendor/lib64/libFaceService.so',
-    ): blob_fixup()
-        .replace_needed(
-            'android.hardware.graphics.common-V2-ndk_platform.so',
-            'android.hardware.graphics.common-V2-ndk.so',
-        ),
-    (
-        'vendor/bin/hw/vendor.samsung.hardware.vibrator-service',
-        'vendor/lib64/vendor.samsung.hardware.vibrator-V5-ndk_platform.so',
-    ): blob_fixup()
-        .replace_needed(
-            'android.hardware.vibrator-V2-ndk_platform.so',
-            'android.hardware.vibrator-V2-ndk.so',
-        ),
-    'vendor/lib64/libkeystore-engine-wifi-hidl.so': blob_fixup()
-        .replace_needed(
-            'android.system.keystore2-V1-ndk_platform.so',
-            'android.system.keystore2-V1-ndk.so',
-        ),
-}  # fmt: skip
 
-module = ExtractUtilsModule(
-    'a32x',
-    'samsung',
-    blob_fixups=blob_fixups,
-    lib_fixups=lib_fixups,
-    namespace_imports=namespace_imports,
+def vendor_lib(lib, partition, *args):
+    return lib + '.mt6853vendor' if partition == 'vendor' else None
+
+
+def snapshot_lib(lib, partition, *args):
+    return lib + '.mt6853v31' if partition == 'vendor' else None
+
+
+class A32xModule(ExtractUtilsModule):
+    def write_makefiles(self, legacy, extract_factory):
+        super().write_makefiles(legacy, extract_factory)
+        # A15 no longer builds vendor variants for all API 31 libraries. Use
+        # the same ABI for check_elf_file that linkerconfig exposes at runtime.
+        # These references never install a second copy of the VNDK on vendor.
+        out = Path(self.vendor_path) / 'vndk31'
+        out.mkdir(exist_ok=True)
+        rules = ['// Generated by a32x/extract-files.py.']
+        for so in FROZEN:
+            for arch in ('arm', 'arm64'):
+                src, = VNDK.glob(f'arch-{arch}-*/shared/vndk-*/{so}')
+                link = out / arch / so
+                link.parent.mkdir(exist_ok=True)
+                if link.is_symlink():
+                    link.unlink()
+                link.symlink_to(os.path.relpath(src, link.parent))
+            rules.append(f'''
+cc_prebuilt_library_shared {{
+    name: "{so[:-3]}.mt6853v31",
+    stem: "{so[:-3]}",
+    arch: {{
+        arm: {{ srcs: ["arm/{so}"] }},
+        arm64: {{ srcs: ["arm64/{so}"] }},
+    }},
+    vendor: true,
+    installable: false,
+    stl: "none",
+    strip: {{ none: true }},
+    check_elf_files: false,
+}}''')
+        (out / 'Android.bp').write_text('\n'.join(rules) + '\n')
+
+
+# Samsung effects rely on C++ runtime symbols provided transitively on stock.
+# The 64-bit booster also imports math, libc and dl functions directly.
+effects = tuple(
+    f'vendor/{abi}/{name}.so'
+    for abi in ('lib', 'lib64')
+    for name in ('lib_SamsungRec_07010', 'lib_SoundAlive_3DPosition_ver202',
+                 'lib_SoundAlive_AlbumArt_ver105', 'lib_SoundAlive_play_plus_ver500')
+) + ('vendor/lib/lib_SoundBooster_ver1050.so',)
+
+# These 32-bit plugins import ARM EABI helpers without declaring a provider.
+# The stock encoder exports all 25 including the flags-returning comparisons
+# that are missing from libcompiler_rt. Keep the dependency within this ABI.
+arm_codecs = tuple('vendor/lib/' + name + '.so' for name in (
+    'libHEVCdec_sa.ca7.android', 'libh264dec_sa.ca7', 'libh264dec_sd.ca7',
+    'libh264dec_se.ca7', 'libhevce_sb.ca7.android', 'libvp8enc_sa.ca7',
+))
+
+# FIX_SONAME entries are applied by extract-utils before ELF dependency scan.
+module = A32xModule(
+    'a32x', 'samsung',
+    namespace_imports=['device/samsung/a32x'],
+    blob_fixups={
+        'vendor/lib/libsynaFpSensorTestNwd.so': blob_fixup().add_needed('liba32x_syna.so'),
+        ('vendor/bin/wvkprov', 'vendor/lib64/lib3a.ae.stat.so',
+         'vendor/lib64/lib3a.flash.so', 'vendor/lib64/lib3a.sensors.color.so',
+         'vendor/lib64/lib3a.sensors.flicker.so', 'vendor/lib64/libSQLiteModule_VER_ALL.so'):
+            blob_fixup().add_needed('liblog.so'),
+        arm_codecs: blob_fixup().add_needed('libh264enc_sa.ca7.so'),
+        # base_vendor installs AOSP libeffects; keep Samsung's factory private.
+        tuple(f'vendor/{abi}/hw/android.hardware.audio.effect@{version}-impl.so'
+              for abi in ('lib', 'lib64') for version in ('2.0', '6.0', '7.0')):
+            blob_fixup().replace_needed('libeffects.so', 'libeffects_mtk.so'),
+        ('vendor/lib/libeffects_mtk.so', 'vendor/lib64/libeffects_mtk.so'):
+            blob_fixup().replace_needed('libeffectsconfig.so', 'libeffectsconfig_mtk.so'),
+        effects: blob_fixup().add_needed('libc++.so'),
+        'vendor/lib64/lib_SoundBooster_ver1050.so': (
+            blob_fixup().add_needed('libc++.so').add_needed('libm.so')
+            .add_needed('libc.so').add_needed('libdl.so')
+        ),
+        'vendor/lib64/libmnl.so': blob_fixup().add_needed('libcutils.so'),
+    },
+    lib_fixups={tuple(sorted(VENDOR)): vendor_lib,
+                tuple(so[:-3] for so in FROZEN): snapshot_lib},
 )
 
 if __name__ == '__main__':
-    utils = ExtractUtils.device(module)
-    utils.run()
+    ExtractUtils.device(module).run()

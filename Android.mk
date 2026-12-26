@@ -6,5 +6,7 @@
 LOCAL_PATH := $(call my-dir)
 
 ifeq ($(TARGET_DEVICE),a32x)
-include $(call all-subdir-makefiles,$(LOCAL_PATH))
+# Core make owns /vendor/odm -> /odm and root mount directories. Firmware
+# is installed directly in /vendor/firmware by the extracted product.
+include $(call all-makefiles-under,$(LOCAL_PATH))
 endif
